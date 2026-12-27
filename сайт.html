@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>БУРМАЛДА | Официальный портал</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --bg: #080304;
+            --red: #ff1e27;
+            --red-dark: #990007;
+            --red-glow: rgba(255, 30, 39, 0.5);
+            --gold: #ffb800;
+            --border: rgba(255, 30, 39, 0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: var(--bg);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+        }
+        @media (min-width: 769px) {
+            body::after {
+                content: "";
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 999;
+                background: linear-gradient(
+                    to right,
+                    #ffffff 0%,
+                    rgba(255, 255, 255, 0.6) 1%,
+                    rgba(255, 255, 255, 0) 4%,
+                    rgba(255, 255, 255, 0) 96%,
+                    rgba(255, 255, 255, 0.6) 99%,
+                    #ffffff 100%
+                );
+            }
+        }
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(255, 30, 39, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 30, 39, 0.06) 1px, transparent 1px);
+            background-size: 45px 45px;
+            z-index: -2;
+            pointer-events: none;
+        }
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw; height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 42px; }
+        header {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(8, 3, 4, 0.9);
+        }
+        .nav-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .brand {
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 900;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .brand span {
+            background: linear-gradient(90deg, #ffffff, var(--red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 6px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #d4c3c5;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .tab-btn:hover, .tab-btn.active {
+            background: rgba(255, 30, 39, 0.22);
+            border-color: var(--red);
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 30, 39, 0.3);
+        }
+        .dropdown { position: relative; display: inline-flex; flex-shrink: 0; }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 110%;
+            left: 0;
+            min-width: 210px;
+            background: #14080a;
+            border: 1px solid var(--red);
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.9);
+            z-index: 150;
+        }
+        @media (min-width: 851px) {
+            .dropdown:hover .dropdown-menu { display: block; }
+        }
+        .dropdown-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: #e0d0d2;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .dropdown-item:hover { background: rgba(255, 30, 39, 0.25); color: #fff; }
+
+        .tab-page { display: none; padding: 36px 0 60px; animation: fadeIn 0.3s ease; }
+        .tab-page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; align-items: center; gap: 25px; min-height: 55vh; }
+        .tag { display: inline-block; background: linear-gradient(90deg, rgba(255,30,39,0.25), transparent); border-left: 3px solid var(--red); padding: 6px 14px; font-size: 0.76rem; font-weight: 900; color: #ff6b72; margin-bottom: 14px; text-transform: uppercase; }
+        h1 { font-family: 'Unbounded', sans-serif; font-size: clamp(1.6rem, 4vw, 3.1rem); font-weight: 900; line-height: 1.15; margin-bottom: 16px; text-transform: uppercase; }
+        h1 .glow { color: var(--red); text-shadow: 0 0 25px var(--red-glow); }
+        .lead { color: #c7b6b8; font-size: 0.96rem; margin-bottom: 24px; }
+
+        .btn-grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+        .btn {
+            padding: 15px 24px;
+            border-radius: 12px;
+            font-family: 'Unbounded', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-primary { background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%); box-shadow: 0 8px 25px -5px var(--red-glow); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -5px var(--red); }
+        .btn-gold { background: linear-gradient(135deg, #ffb800 0%, #c98200 100%); color: #000000; box-shadow: 0 8px 25px -5px rgba(255,184,0,0.45); }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -5px rgba(255,184,0,0.7); }
+        .btn-secondary { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); }
+        .btn-secondary:hover { background: rgba(255, 30, 39, 0.2); border-color: var(--red); transform: translateY(-2px); }
+
+        .modpack-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .modpack-note {
+            font-size: 0.72rem;
+            color: #a69496;
+            margin-top: 6px;
+            font-weight: 700;
+        }
+
+        .btn-ip {
+            width: 100%;
+            justify-content: space-between;
+            background: linear-gradient(135deg, rgba(255, 30, 39, 0.14) 0%, rgba(20, 8, 10, 0.92) 100%);
+            border: 1px solid rgba(255, 30, 39, 0.45);
+            box-shadow: 0 6px 20px -6px rgba(255, 30, 39, 0.35);
+            padding: 13px 18px;
+            margin-bottom: 18px;
+        }
+        .btn-ip:hover {
+            border-color: var(--red);
+            box-shadow: 0 10px 26px -5px var(--red-glow);
+            transform: translateY(-2px);
+        }
+        .ip-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        .ip-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px #22c55e;
+            animation: pulseDot 1.8s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.8); }
+        }
+        .ip-badge {
+            background: var(--red);
+            color: #ffffff;
+            font-size: 0.68rem;
+            padding: 5px 10px;
+            border-radius: 7px;
+            font-weight: 900;
+            transition: 0.2s;
+        }
+        .btn-ip.copied {
+            border-color: #22c55e;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.18) 0%, rgba(20, 8, 10, 0.92) 100%);
+            box-shadow: 0 10px 26px -5px rgba(34, 197, 94, 0.4);
+        }
+        .btn-ip.copied .ip-badge {
+            background: #22c55e;
+            color: #000000;
+        }
+
+        /* Горизонтальная карусель быстрых кнопок (свайп влево-вправо) */
+        .quick-scroll {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 8px;
+            margin-top: 8px;
+            padding-bottom: 6px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            scroll-snap-type: x mandatory;
+        }
+        .quick-scroll::-webkit-scrollbar { display: none; }
+        .quick-scroll .btn {
+            white-space: nowrap;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+        }
+
+        .glow-orb { width: 220px; height: 220px; margin: 0 auto; background: radial-gradient(circle, var(--red-glow) 0%, transparent 70%); filter: blur(30px); }
+
+        .section-title { font-family: 'Unbounded', sans-serif; font-size: clamp(1.4rem, 3vw, 2.2rem); text-transform: uppercase; margin-bottom: 8px; }
+        .section-sub { color: #9c888b; margin-bottom: 30px; font-size: 0.95rem; }
+
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+        .card {
+            background: rgba(22, 10, 12, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: 0.25s;
+            backdrop-filter: blur(8px);
+        }
+        .card:hover { transform: translateY(-5px); border-color: var(--red); box-shadow: 0 15px 30px -10px var(--red-glow); }
+        .card.disabled { opacity: 0.55; border-style: dashed; }
+
+        .scam-alert { background: rgba(255, 184, 0, 0.09); border: 1px solid rgba(255, 184, 0, 0.45); border-radius: 14px; padding: 18px; text-align: center; color: #ffd466; font-size: 0.85rem; font-weight: 700; margin-top: 25px; }
+
+        .head-scene { width: 80px; height: 80px; margin: 5px auto 22px; perspective: 500px; }
+        .head-cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; animation: spinHead 8s infinite linear; }
+        @keyframes spinHead { 0% { transform: rotateX(-12deg) rotateY(0deg); } 100% { transform: rotateX(-12deg) rotateY(360deg); } }
+        .face { position: absolute; width: 80px; height: 80px; border: 2px solid rgba(0,0,0,0.6); image-rendering: pixelated; background-size: cover; }
+        .face-front  { transform: rotateY(0deg) translateZ(40px); }
+        .face-back   { transform: rotateY(180deg) translateZ(40px); }
+        .face-right  { transform: rotateY(90deg) translateZ(40px); }
+        .face-left   { transform: rotateY(-90deg) translateZ(40px); }
+        .face-top    { transform: rotateX(90deg) translateZ(40px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(40px); }
+
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; }
+        .b-owner { background: rgba(255, 30, 39, 0.2); color: #ff4750; border: 1px solid #ff4750; }
+        .b-bass  { background: rgba(0, 210, 255, 0.2); color: #33dbff; border: 1px solid #33dbff; }
+        .b-fired { background: rgba(150, 150, 150, 0.2); color: #aaa; border: 1px solid #666; }
+
+        .pelmeni-box { background: rgba(20, 10, 12, 0.88); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+        .pelmeni-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 18px; }
+        .pelmeni-box h4 { color: var(--red); font-family: 'Unbounded', sans-serif; font-size: 0.9rem; margin-bottom: 10px; }
+        .pelmeni-box li { margin-bottom: 8px; color: #d4c3c5; font-size: 0.9rem; margin-left: 18px; }
+
+        footer { border-top: 1px solid var(--border); padding: 25px 0; text-align: center; color: #8c7a7c; font-size: 0.82rem; }
+
+        @media (max-width: 850px) {
+            .container { padding: 0 16px; }
+            .hero-grid { grid-template-columns: 1fr; text-align: center; min-height: auto; padding-top: 10px; }
+            .hero-grid > div { min-width: 0; }
+            .glow-orb { display: none; }
+            .nav-top { flex-direction: column; align-items: stretch; gap: 10px; }
+            .brand { justify-content: center; font-size: 1.2rem; }
+            .nav-tabs {
+                padding: 0 4px 6px;
+                scroll-snap-type: x mandatory;
+            }
+            .tab-btn { font-size: 0.74rem; padding: 8px 12px; scroll-snap-align: start; }
+            .btn-grid { flex-direction: column; width: 100%; }
+            .btn-grid .btn, .modpack-wrap { width: 100%; }
+            .btn-grid .btn { padding: 16px; font-size: 0.8rem; }
+            .btn-ip { padding: 12px 14px; }
+            .ip-left { font-size: 0.78rem; gap: 8px; }
+            .ip-badge { font-size: 0.62rem; padding: 5px 8px; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .pelmeni-box { padding: 18px; }
+            .tab-page { padding: 24px 0 40px; }
+            .scam-alert { font-size: 0.78rem; padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="container">
+        <header>
+            <div class="nav-top">
+                <div class="brand" onclick="openTab('home')">☠ <span>БУРМАЛДА</span></div>
+                <nav class="nav-tabs" id="nav-tabs">
+                    <button class="tab-btn active" onclick="openTab('home', this)">🏠 Главная</button>
+                    
+                    <div class="dropdown">
+                        <button class="tab-btn" onclick="openTab('games', this)">🎮 Бурмал Игры Веб</button>
+                        <div class="dropdown-menu">
+                            <button class="dropdown-item" onclick="openTab('games')">🎰 Бурмалказик</button>
+                            <button class="dropdown-item" onclick="openTab('games')">⚡ Апгрейдер</button>
+                            <button class="dropdown-item" onclick="openTab('games')">🗺️ Бурмалдхойка</button>
+                            <button class="dropdown-item" onclick="openTab('games')">🚧 Майн Веб (скоро)</button>
+                        </div>
+                    </div>
+
+                    <button class="tab-btn" onclick="openTab('events', this)">🚀 События</button>
+                    <button class="tab-btn" onclick="openTab('staff', this)">👥 Наш состав</button>
+                    <button class="tab-btn" onclick="openTab('pelmeni', this)">🥟 Рецепт пельменей</button>
+                    <button class="tab-btn" onclick="openTab('dev', this)">🛠 Для разрабов/админов</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
+        <div id="tab-home" class="tab-page active">
+            <div class="hero-grid">
+                <div>
+                    <div class="tag">🚧 ЛАУНЧЕР В РАЗРАБОТКЕ • РАННИЙ ДОСТУП</div>
+                    <h1>ХАРДКОР ВЫЖИВАНИЕ <span class="glow">БУРМАЛДА</span></h1>
+                    <p class="lead">
+                        Уникальный сервер Minecraft для игры с друзьями, где каждая ошибка может стать последней. 
+                        <strong>Наш лаунчер сейчас находится в активной разработке</strong> (пока не такой идеальный, но мы пилим его каждый день!). 
+                        Уже сейчас внутри тебя ждут <strong>кастомные механики</strong>, сочные <strong>шейдеры из коробки</strong>, переработанная генерация и оптимизация без лагов.
+                    </p>
+                    
+                    <div class="btn-grid">
+                        <a href="#download-launcher" class="btn btn-primary">
+                            ⬇ СКАЧАТЬ ЛАУНЧЕР (BETA)
+                        </a>
+
+                        <div class="modpack-wrap">
+                            <a href="https://drive.google.com/drive/folders/1k5-ZHrav8xJ1dP4gsBCleyfbSsGOm8pg?usp=drive_link" class="btn btn-secondary">
+                                📦 СКАЧАТЬ МОДЫ
+                            </a>
+                            <span class="modpack-note">если не хотите качать лаунчер</span>
+                        </div>
+
+                        <a href="https://www.donationalerts.com/r/sangskill" target="_blank" class="btn btn-gold">
+                            💛 DONATIONALERTS
+                        </a>
+                    </div>
+
+                    <button class="btn btn-ip" onclick="copyIP('play.burmalda.ru', this)">
+                        <span class="ip-left">
+                            <span class="ip-dot"></span>
+                            <span>IP: <strong style="color: var(--red);">stamina-staples.tun.ply.gg</strong></span>
+                        </span>
+                        <span class="ip-badge">📋 КОПИРОВАТЬ IP</span>
+                    </button>
+
+                    <!-- Горизонтальная лента мини-игр (листается влево-вправо) -->
+                    <div class="quick-scroll">
+                        <button class="btn btn-secondary" style="padding: 10px 14px; font-size: 0.7rem;" onclick="openTab('games')">🎰 Бурмалказик</button>
+                        <button class="btn btn-secondary" style="padding: 10px 14px; font-size: 0.7rem;" onclick="openTab('games')">⚡ Апгрейдер</button>
+                        <button class="btn btn-secondary" style="padding: 10px 14px; font-size: 0.7rem;" onclick="openTab('games')">🗺️ Бурмалдхойка</button>
+                    </div>
+                </div>
+                <div><div class="glow-orb"></div></div>
+            </div>
+
+            <div style="margin-top: 20px; margin-bottom: 10px;">
+                <h2 class="section-title" style="font-size: 1.4rem; margin-bottom: 18px;">ПОЧЕМУ СТОИТ ЗАЛЕТЕТЬ <span style="color: var(--red);">НА БУРМАЛДУ?</span></h2>
+                <div class="cards-grid">
+                    <div class="card" style="text-align: left; padding: 20px;">
+                        <div style="font-size: 1.8rem; margin-bottom: 8px;">⚙️</div>
+                        <h3 style="font-family: 'Unbounded', sans-serif; font-size: 0.9rem; margin-bottom: 6px;">КАСТОМНЫЕ МЕХАНИКИ</h3>
+                        <p style="font-size: 0.84rem; color: #b8a6a8;">Необычные крафты, усложнённые мобы, уникальные предметы и фишки, которых нет на ванильных серверах.</p>
+                    </div>
+
+                    <div class="card" style="text-align: left; padding: 20px;">
+                        <div style="font-size: 1.8rem; margin-bottom: 8px;">✨</div>
+                        <h3 style="font-family: 'Unbounded', sans-serif; font-size: 0.9rem; margin-bottom: 6px;">КРАСИВЫЕ ШЕЙДЕРЫ</h3>
+                        <p style="font-size: 0.84rem; color: #b8a6a8;">В сборку уже вшиты настроенные шейдеры и ресурспаки — невероятное освещение, тени и атмосфера без танцев с бубном.</p>
+                    </div>
+
+                    <div class="card" style="text-align: left; padding: 20px;">
+                        <div style="font-size: 1.8rem; margin-bottom: 8px;">💀</div>
+                        <h3 style="font-family: 'Unbounded', sans-serif; font-size: 0.9rem; margin-bottom: 6px;">ЧЕСТНЫЙ ХАРДКОР</h3>
+                        <p style="font-size: 0.84rem; color: #b8a6a8;">Режим выживания, где ценна каждая единица здоровья. Выживай один или собирай команду друзей.</p>
+                    </div>
+
+                    <div class="card" style="text-align: left; padding: 20px;">
+                        <div style="font-size: 1.8rem; margin-bottom: 8px;">🚀</div>
+                        <h3 style="font-family: 'Unbounded', sans-serif; font-size: 0.9rem; margin-bottom: 6px;">ОПТИМИЗАЦИЯ И ОБНОВЫ</h3>
+                        <p style="font-size: 0.84rem; color: #b8a6a8;">Команда «ОБРЫГАНЫ» каждый день тестирует свежие идеи, повышает FPS и готовит масштабные ивенты.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scam-alert">
+                ⚠️ ОСТЕРЕГАЙТЕСЬ МОШЕННИКОВ! МЫ НЕ ПРОСИМ ДЕНЬГИ НИГДЕ. ЕСЛИ ВАС ПРОСЯТ ДЕНЬГИ ОТ ИМЕНИ БУРМАЛДА — ЭТО МОШЕННИКИ. У НАС НА ГЛАВНОЙ ТОЛЬКО ДОБРОВОЛЬНЫЙ DONATIONALERTS И ВСЁ!
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 2: БУРМАЛ ИГРЫ ВЕБ -->
+        <div id="tab-games" class="tab-page">
+            <h2 class="section-title">БУРМАЛ <span style="color: var(--red);">ИГРЫ ВЕБ</span></h2>
+            <p class="section-sub">Мини-игры и веб-сервисы нашего проекта</p>
+            <div class="cards-grid">
+                <div class="card">
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🎰</div>
+                    <h3 style="font-family: 'Unbounded', sans-serif; font-size: 1rem; margin-bottom: 8px;">БУРМАЛКАЗИК</h3>
+                    <p style="font-size: 0.85rem; color: #a69496; margin-bottom: 16px;">Фирменный казик проекта Бурмалда.</p>
+                    <a href="https://sites.google.com/view/burmalcasic" target="_blank" class="btn btn-primary" style="width: 100%;">ИГРАТЬ</a>
+                </div>
+
+                <div class="card">
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">⚡</div>
+                    <h3 style="font-family: 'Unbounded', sans-serif; font-size: 1rem; margin-bottom: 8px;">АПГРЕЙДЕР</h3>
+                    <p style="font-size: 0.85rem; color: #a69496; margin-bottom: 16px;">Прокачка и апгрейд твоих наград.</p>
+                    <a href="https://sites.google.com/view/ne-mysor-drop" target="_blank" class="btn btn-primary" style="width: 100%;">ОТКРЫТЬ</a>
+                </div>
+
+                <div class="card">
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🗺️</div>
+                    <h3 style="font-family: 'Unbounded', sans-serif; font-size: 1rem; margin-bottom: 8px;">БУРМАЛДХОЙКА</h3>
+                    <p style="font-size: 0.85rem; color: #a69496; margin-bottom: 16px;">Глобальная стратегия по вселенной сервера.</p>
+                    <a href="https://sites.google.com/view/34564534" target="_blank" class="btn btn-primary" style="width: 100%;">В БОЙ</a>
+                </div>
+
+                <div class="card disabled">
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">🚧</div>
+                    <h3 style="font-family: 'Unbounded', sans-serif; font-size: 1rem; margin-bottom: 8px;">МАЙН ВЕБ</h3>
+                    <p style="font-size: 0.85rem; color: #a69496; margin-bottom: 16px;">Не работает. Когда сделаем — тогда и будет!</p>
+                    <button class="btn btn-secondary" style="width: 100%; cursor: not-allowed;" disabled>В РАЗРАБОТКЕ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 3: СОБЫТИЯ -->
+        <div id="tab-events" class="tab-page">
+            <h2 class="section-title">СОБЫТИЯ <span style="color: var(--red);">И ДОРОЖНАЯ КАРТА</span></h2>
+            <p class="section-sub">Актуальные анонсы, обновления и будущее проекта БУРМАЛДА</p>
+
+            <div class="card" style="border-color: #ff6b00; background: linear-gradient(135deg, rgba(255, 107, 0, 0.14) 0%, rgba(16, 7, 9, 0.95) 100%); padding: 30px; text-align: left; box-shadow: 0 15px 35px -15px rgba(255, 107, 0, 0.35);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                    <span class="badge" style="background: rgba(255, 107, 0, 0.2); color: #ff8c33; border: 1px solid #ff8c33; font-size: 0.8rem; padding: 6px 14px; margin: 0;">🦀 СЕРЕДИНА ЛЕТА 2028 — ГЛОБАЛЬНЫЙ РЕВОРК</span>
+                    <span style="font-family: 'Unbounded', sans-serif; color: #ff8c33; font-size: 0.8rem;">ВЕРСИЯ 2.0 • RUST ENGINE</span>
+                </div>
+                <h3 style="font-family: 'Unbounded', sans-serif; font-size: 1.35rem; margin-bottom: 12px;">ПОЛНЫЙ ПЕРЕПИС СЕРВЕРА И ЛАУНЧЕРА НА <span style="color: #ff8c33;">RUST</span></h3>
+                <p style="color: #d4c3c5; font-size: 0.95rem; margin-bottom: 16px;">
+                    Мы готовим технологическую революцию для БУРМАЛДЫ. К середине лета 2028 года <strong>весь серверный движок и наш лаунчер будут с нуля переписаны на язык Rust</strong>. Полный отказ от тормозов и старых костылей — максимальный FPS, мгновенный запуск и железобетонная стабильность даже в самых жестких замесах.
+                </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <span style="background: rgba(255,107,0,0.12); border: 1px solid rgba(255,107,0,0.35); padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; color: #ffb37a;">⚡ Новое ядро на Rust</span>
+                    <span style="background: rgba(255,107,0,0.12); border: 1px solid rgba(255,107,0,0.35); padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; color: #ffb37a;">🚀 Сверхбыстрый нативный лаунчер</span>
+                    <span style="background: rgba(255,107,0,0.12); border: 1px solid rgba(255,107,0,0.35); padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; color: #ffb37a;">🛡️ Нулевые фризы и лаги</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 4: НАШ СОСТАВ -->
+        <div id="tab-staff" class="tab-page">
+            <h2 class="section-title">НАШ <span style="color: var(--red);">СОСТАВ</span></h2>
+            <p class="section-sub">Мы команда «ОБРЫГАНЫ»</p>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="head-scene" data-head="owner"></div>
+                    <div class="badge b-owner">ГЛ. РАЗРАБОТЧИК (ВЛАДЕЛЕЦ)</div>
+                    <h3 style="font-family: 'Unbounded', sans-serif; font-size: 1.15rem; margin-bottom: 6px;">SANGSKill</h3>
+                    <p style="font-size: 0.88rem; color: #a69496;">Главный разработчик лаунчера, сайта и хардкор-механик.</p>
+                </div>
+                <div class="card">
+                    <div class="head-scene" data-head="bass"></div>
+                    <div class="badge b-bass">БАСИСТ</div>
+                    <h3 style="font-family: 'Unbounded', sans-serif; font-size: 1.15rem; margin-bottom: 6px;">Степан басист</h3>
+                    <p style="font-size: 0.88rem; color: #a69496;">Какой-то чел, без которого проект бы не звучал.</p>
+                </div>
+                <div class="card disabled">
+                    <div class="head-scene" data-head="fired"></div>
+                    <div class="badge b-fired">СНЯТ</div>
+                    <h3 style="font-family: 'Unbounded', sans-serif; font-size: 1.15rem; margin-bottom: 6px; text-decoration: line-through;">MrKainYT</h3>
+                    <p style="font-size: 0.88rem; color: #777;">Снят с должности.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 5: РЕЦЕПТ ПЕЛЬМЕНЕЙ -->
+        <div id="tab-pelmeni" class="tab-page">
+            <h2 class="section-title">РЕЦЕПТ <span style="color: var(--red);">ПЕЛЬМЕНЕЙ</span></h2>
+            <p class="section-sub">Официальный гайд по выживанию на кухне от команды Бурмалда</p>
+            <div class="pelmeni-box">
+                <div class="pelmeni-grid">
+                    <div>
+                        <h4>🥟 Тесто:</h4>
+                        <ul>
+                            <li>Мука пшеничная — 3 стакана (примерно 450 г)</li>
+                            <li>Вода (теплая) — 200 мл</li>
+                            <li>Куриное яйцо — 1 шт.</li>
+                            <li>Соль — 0,5 ч. л.</li>
+                            <li>Растительное масло — 1 ст. л. (секрет эластичности)</li>
+                        </ul>
+                        <h4 style="margin-top: 16px;">🥩 Фарш:</h4>
+                        <ul>
+                            <li>Мясной фарш (50/50 свинина и говядина) — 500 г</li>
+                            <li>Репчатый лук — 2 шт. (средние)</li>
+                            <li>Ледяная вода — 50 мл (для сочности)</li>
+                            <li>Соль, черный перец — по вкусу</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>🔥 Приготовление:</h4>
+                        <ol>
+                            <li><strong>Замесите тесто.</strong> Просейте муку, влейте теплую воду, яйцо, соль и масло. Вымешивайте 7–10 минут до гладкости и оставьте в пакете на 30 минут.</li>
+                            <li><strong>Приготовьте начинку.</strong> Мелко нарежьте или измельчите лук, смешайте с фаршем, солью, перцем и ледяной водой.</li>
+                            <li><strong>Слепите пельмени.</strong> Раскатайте тесто в тонкий пласт, вырежьте кружки стаканом, выложите фарш и защипните края.</li>
+                            <li><strong>Сварите.</strong> Опустите в кипящую подсоленную воду (можно добавить лавровый лист и перец горошком). Варите 5–7 минут после всплытия.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 6: ДЛЯ РАЗРАБОВ / АДМИНОВ -->
+        <div id="tab-dev" class="tab-page">
+            <h2 class="section-title">ДЛЯ РАЗРАБОВ / <span style="color: var(--red);">АДМИНОВ</span></h2>
+            <p class="section-sub">Служебный раздел команды «ОБРЫГАНЫ»</p>
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>🖥️ Панель сервера</h3>
+                    <p style="font-size: 0.85rem; color: #a69496; margin: 10px 0;">Управление MCSManager и консолью</p>
+                    <a href="#mcsmanager" class="btn btn-primary" style="width: 100%;">ОТКРЫТЬ ПАНЕЛЬ</a>
+                </div>
+                <div class="card">
+                    <h3>📧 Почта проекта</h3>
+                    <p style="font-size: 0.85rem; color: #a69496; margin: 10px 0;">Обращения игроков и сотрудничество</p>
+                    <a href="mailto:burmalda_help@mail.ru" class="btn btn-secondary" style="width: 100%;">burmalda_help@mail.ru</a>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p style="margin-bottom: 6px; color: #fff; font-weight: 700;">Возникли вопросы? Напишите на почту: <a href="mailto:burmalda_help@mail.ru" style="color: var(--red);">burmalda_help@mail.ru</a></p>
+            <p>© 2026 БУРМАЛДА | Команда «ОБРЫГАНЫ» • Хардкор Выживание</p>
+        </footer>
+    </div>
+    <script>
+        function openTab(tabId, btnEl) {
+            const targetPage = document.getElementById('tab-' + tabId);
+            if (!targetPage) return;
+            document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+            targetPage.classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            let activeBtn = btnEl;
+            if (!activeBtn) {
+                activeBtn = document.querySelector(`.tab-btn[onclick*="'${tabId}'"]`);
+            }
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function copyIP(ip, btn) {
+            navigator.clipboard.writeText(ip).then(() => {
+                const badge = btn.querySelector('.ip-badge');
+                btn.classList.add('copied');
+                badge.innerText = '✅ СКОПИРОВАНО!';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    badge.innerText = '📋 КОПИРОВАТЬ IP';
+                }, 2000);
+            });
+        }
+
+        function createPixelFace(type, side) {
+            const c = document.createElement('canvas');
+            c.width = 8; c.height = 8;
+            const ctx = c.getContext('2d');
+            const palettes = {
+                owner: { base: '#d9a077', hair: '#2b160d', eye: '#ff1e27', accent: '#ffcc00' },
+                bass:  { base: '#c68b63', hair: '#1a1a1a', eye: '#00d2ff', accent: '#333333' },
+                fired: { base: '#666666', hair: '#333333', eye: '#222222', accent: '#444444' }
+            };
+            const p = palettes[type] || palettes.owner;
+            ctx.fillStyle = p.base; ctx.fillRect(0, 0, 8, 8);
+            if (side === 'top' || side === 'back') { ctx.fillStyle = p.hair; ctx.fillRect(0, 0, 8, 8); }
+            else if (side === 'left' || side === 'right') { ctx.fillStyle = p.hair; ctx.fillRect(0, 0, 8, 3); }
+            else if (side === 'front') {
+                ctx.fillStyle = p.hair; ctx.fillRect(0, 0, 8, 2);
+                if (type === 'owner') { ctx.fillStyle = p.accent; ctx.fillRect(1, 0, 6, 1); }
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(1, 4, 2, 1); ctx.fillRect(5, 4, 2, 1);
+                ctx.fillStyle = p.eye; ctx.fillRect(2, 4, 1, 1); ctx.fillRect(5, 4, 1, 1);
+                ctx.fillStyle = '#4a2518'; ctx.fillRect(3, 6, 2, 1);
+            }
+            return c.toDataURL();
+        }
+
+        function build3DHeads() {
+            document.querySelectorAll('.head-scene').forEach(scene => {
+                const type = scene.getAttribute('data-head');
+                const cube = document.createElement('div');
+                cube.className = 'head-cube';
+                ['front', 'back', 'right', 'left', 'top', 'bottom'].forEach(side => {
+                    const face = document.createElement('div');
+                    face.className = 'face face-' + side;
+                    face.style.backgroundImage = `url(${createPixelFace(type, side)})`;
+                    cube.appendChild(face);
+                });
+                scene.appendChild(cube);
+            });
+        }
+
+        function init3D() {
+            if (typeof THREE === 'undefined') return;
+            const bgCanvas = document.getElementById('bg-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 12;
+            const renderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+            const redLight = new THREE.PointLight(0xff1e27, 4, 30);
+            redLight.position.set(4, 3, 6);
+            scene.add(redLight);
+
+            const crystalGroup = new THREE.Group();
+            const core = new THREE.Mesh(new THREE.OctahedronGeometry(1.6, 0), new THREE.MeshStandardMaterial({ color: 0xff1e27, emissive: 0x800008, roughness: 0.2, metalness: 0.8 }));
+            const frameEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(2.5, 2.5, 2.5));
+            const frameMat = new THREE.LineBasicMaterial({ color: 0xff6b72 });
+            const frame1 = new THREE.LineSegments(frameEdges, frameMat);
+            const frame2 = new THREE.LineSegments(frameEdges, frameMat);
+            crystalGroup.add(core, frame1, frame2);
+            crystalGroup.position.set(window.innerWidth > 850 ? 3.6 : 0, 0.3, window.innerWidth > 850 ? 0 : -3);
+            scene.add(crystalGroup);
+
+            const count = 110;
+            const pos = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 26;
+            const partGeo = new THREE.BufferGeometry();
+            partGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const particles = new THREE.Points(partGeo, new THREE.PointsMaterial({ color: 0xff2a32, size: 0.12, transparent: true, opacity: 0.85 }));
+            scene.add(particles);
+
+            const clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const t = clock.getElapsedTime();
+                core.rotation.y = t * 0.8;
+                frame1.rotation.x = t * 0.5; frame1.rotation.y = t * 0.7;
+                frame2.rotation.z = -t * 0.6; frame2.rotation.x = -t * 0.4;
+                crystalGroup.position.y = 0.3 + Math.sin(t * 2) * 0.22;
+                const arr = particles.geometry.attributes.position.array;
+                for (let i = 1; i < count * 3; i += 3) { arr[i] += 0.02; if (arr[i] > 13) arr[i] = -13; }
+                particles.geometry.attributes.position.needsUpdate = true;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                crystalGroup.position.x = window.innerWidth > 850 ? 3.6 : 0;
+                crystalGroup.position.z = window.innerWidth > 850 ? 0 : -3;
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            build3DHeads();
+            init3D();
+        });
+    </script>
+</body>
+</html>
